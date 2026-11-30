@@ -1,20 +1,9 @@
 import { rawStockists, ubDistricts } from "./stockists-data";
+import type { Region, Stockist } from "./stockists-filter";
 
-export type RegionGroup = "ub" | "aimag";
-
-export type Stockist = {
-  id: string;
-  name: string;
-  /** Салбар эсвэл хаяг — PDF-д таслалаас хойш бичигдсэн хэсэг */
-  detail?: string;
-};
-
-export type Region = {
-  id: string;
-  name: string;
-  group: RegionGroup;
-  stockists: Stockist[];
-};
+// Client компонентууд "./stockists-filter"-ээс шууд импортлоно (өгөгдөл багцад орохгүй).
+export { filterRegions, normalize } from "./stockists-filter";
+export type { Region, RegionGroup, Stockist } from "./stockists-filter";
 
 /**
  * Нийтэд харуулахгүй мөрүүд: хувь хүний нэр, төрийн байгууллага, их сургууль,
@@ -130,27 +119,3 @@ function build(): Region[] {
 export const regions: Region[] = build();
 
 export const totalStockists = regions.reduce((n, r) => n + r.stockists.length, 0);
-
-/** Хайлт: том жижиг үсэг, илүү зай, зураасыг үл тооно */
-export function normalize(s: string) {
-  return s.toLocaleLowerCase("mn").replace(/[\s\-–—]+/g, " ").trim();
-}
-
-export function filterRegions(
-  list: Region[],
-  { query, group, regionId }: { query: string; group: RegionGroup | "all"; regionId: string | null },
-): Region[] {
-  const q = normalize(query);
-  return list
-    .filter((r) => (group === "all" || r.group === group) && (!regionId || r.id === regionId))
-    .map((r) => {
-      if (!q) return r;
-      // Бүсийн нэрээр хайвал бүх жагсаалтыг нь харуулна
-      if (normalize(r.name).includes(q)) return r;
-      return {
-        ...r,
-        stockists: r.stockists.filter((s) => normalize(`${s.name} ${s.detail ?? ""}`).includes(q)),
-      };
-    })
-    .filter((r) => r.stockists.length > 0);
-}

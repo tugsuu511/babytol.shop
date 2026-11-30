@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useId, useMemo, useState } from "react";
-import { filterRegions, type Region, type RegionGroup } from "@/lib/stockists";
+import { filterRegions, type Region, type RegionGroup } from "@/lib/stockists-filter";
 
 const groups: { id: RegionGroup | "all"; label: string }[] = [
   { id: "all", label: "Бүгд" },
